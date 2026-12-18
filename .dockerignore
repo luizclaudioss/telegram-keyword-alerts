@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+logs/
+tests/
+.git/
+.DS_Store
+.env
+*.session
+*.session-journal

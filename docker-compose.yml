@@ -1,0 +1,14 @@
+services:
+  telegram-alerts:
+    image: python:3.12-slim
+    container_name: telegram-keyword-alerts
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - TZ=America/Sao_Paulo
+    volumes:
+      - /volume1/Public/Docker/telegram-keyword-alerts:/app
+    command: >
+      sh -c "pip install --no-cache-dir -q -r requirements.txt && python -u monitor.py"
