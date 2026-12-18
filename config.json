@@ -3,7 +3,10 @@
     "MX Master 4",
     "MX Master 3s",
     "Kit",
-    "Logitech"
+    "Logitech",
+    "Whey",
+    "Creatina",
+    "Vans"
   ],
   "regex_keywords": [],
   "case_sensitive": false,
@@ -17,5 +20,17 @@
   "allowed_chats": [],
   "ignored_chats": [],
   "sound": "Glass",
-  "cooldown_seconds": 0
+  "cooldown_seconds": 0,
+  "email": {
+    "enabled": false,
+    "smtp_host": "",
+    "smtp_port": null,
+    "security": null,
+    "username": "",
+    "password_env": "SMTP_PASSWORD",
+    "from_email": "",
+    "to_emails": [],
+    "subject_prefix": "[Telegram Alerta]",
+    "timeout_seconds": 15
+  }
 }
