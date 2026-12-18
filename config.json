@@ -2,11 +2,7 @@
   "keywords": [
     "MX Master 4",
     "MX Master 3s",
-    "Kit",
-    "Logitech",
-    "Whey",
-    "Creatina",
-    "Vans"
+    "Logitech"  
   ],
   "regex_keywords": [],
   "case_sensitive": false,
@@ -22,7 +18,7 @@
   "sound": "Glass",
   "cooldown_seconds": 0,
   "email": {
-    "enabled": false,
+    "enabled": true,
     "smtp_host": "",
     "smtp_port": null,
     "security": null,
