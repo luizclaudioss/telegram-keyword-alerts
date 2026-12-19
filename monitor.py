@@ -1225,7 +1225,7 @@ async def dispatch_alert(
     return links
 
 
-async def run_monitor(config_path: Path) -> int:
+async def run_monitor(config_path: Path, *, disable_email: bool = False) -> int:
     """Inicia o monitor contínuo de mensagens em tempo real."""
     api_id, api_hash, _ = load_telegram_credentials()
     reloader = ConfigReloader(config_path)
@@ -1280,8 +1280,13 @@ async def run_monitor(config_path: Path) -> int:
             return
 
         sender = await event.get_sender()
+        effective_config = (
+            replace(config, email=replace(config.email, enabled=False))
+            if disable_email
+            else config
+        )
         await dispatch_alert(
-            config=config,
+            config=effective_config,
             chat=chat,
             sender=sender,
             message_text=text,
@@ -1291,10 +1296,12 @@ async def run_monitor(config_path: Path) -> int:
             pending_tasks=pending_tasks,
         )
 
+    email_note = " (e-mail desativado via --no-email)" if disable_email else ""
     logger.info(
-        "Monitor iniciado (%d palavra(s)-chave, %d regex). Aguardando mensagens nos grupos e canais configurados...",
+        "Monitor iniciado (%d palavra(s)-chave, %d regex)%s. Aguardando mensagens nos grupos e canais configurados...",
         len(initial_config.keywords),
         len(initial_config.regex_keywords),
+        email_note,
     )
 
     try:
@@ -1335,6 +1342,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_CONFIG_PATH,
         help="Caminho para o arquivo config.json (padrão: ./config.json).",
+    )
+    parser.add_argument(
+        "--no-email",
+        action="store_true",
+        help="Desativa o envio de notificações por e-mail mesmo quando email.enabled=true no config.json (útil ao rodar no Mac em conjunto com o NAS).",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -1418,7 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(run_login(args.config))
         if args.list_groups:
             return asyncio.run(run_list_groups(args.config))
-        return asyncio.run(run_monitor(args.config))
+        return asyncio.run(run_monitor(args.config, disable_email=args.no_email))
     except RuntimeError as exc:
         logger.error("%s", exc)
         return 1

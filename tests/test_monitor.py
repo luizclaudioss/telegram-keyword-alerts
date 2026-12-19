@@ -1017,6 +1017,54 @@ class DispatchAlertTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(pending_tasks), 0)
             self.assertIn("https://t.me/grupotech/45", log_file.read_text(encoding="utf-8"))
 
+    async def test_no_email_flag_disables_email_only(self) -> None:
+        from dataclasses import replace
+
+        cfg = monitor.MonitorConfig(
+            sound="Glass",
+            email=monitor.EmailConfig(enabled=True, smtp_host="smtp.exemplo.com"),
+        )
+        effective_cfg = replace(cfg, email=replace(cfg.email, enabled=False))
+        chat = make_channel(chat_id=888, title="Grupo Tech", username="grupotech", megagroup=True)
+        sender = User(id=12, first_name="Lucas")
+        orig_log_alert = monitor.log_alert
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_file = Path(tmpdir) / "alerts.log"
+            with (
+                patch(
+                    "monitor.log_alert",
+                    side_effect=lambda **kw: orig_log_alert(**{**kw, "log_path": log_file}),
+                ),
+                patch("monitor.send_macos_notification") as mock_notify,
+                patch("monitor.send_email_notification") as mock_email,
+            ):
+                await monitor.dispatch_alert(
+                    config=effective_cfg,
+                    chat=chat,
+                    sender=sender,
+                    message_text="Novo Mac",
+                    message_id=46,
+                    matches=["mac"],
+                )
+            mock_notify.assert_called_once()
+            mock_email.assert_not_called()
+
+
+class NoEmailCliTests(unittest.TestCase):
+    def test_no_email_flag_forwarded_to_run_monitor(self) -> None:
+        self.assertFalse(monitor.build_arg_parser().parse_args([]).no_email)
+        self.assertTrue(monitor.build_arg_parser().parse_args(["--no-email"]).no_email)
+
+        async def fake_run_monitor(cfg_path, *, disable_email=False):
+            return 0 if disable_email else 2
+
+        with patch("monitor.run_monitor", side_effect=fake_run_monitor) as mock_run_monitor:
+            rc = monitor.main(["--no-email"])
+        self.assertEqual(rc, 0)
+        mock_run_monitor.assert_called_once()
+        self.assertTrue(mock_run_monitor.call_args.kwargs.get("disable_email"))
+
 
 if __name__ == "__main__":
     unittest.main()

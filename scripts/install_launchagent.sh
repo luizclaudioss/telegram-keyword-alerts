@@ -30,7 +30,17 @@ if [[ ! -f "$SESSION_FILE" ]]; then
   exit 1
 fi
 
+WITH_EMAIL=false
+if [[ "${1:-}" == "--with-email" ]]; then
+  WITH_EMAIL=true
+fi
+
 mkdir -p "$LOGS_DIR" "$LAUNCH_AGENTS_DIR"
+
+EXTRA_ARG_XML=""
+if [[ "$WITH_EMAIL" == "false" ]]; then
+  EXTRA_ARG_XML="    <string>--no-email</string>"
+fi
 
 cat > "$PLIST_PATH" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,6 +54,7 @@ cat > "$PLIST_PATH" <<EOF
     <string>$PYTHON_BIN</string>
     <string>-u</string>
     <string>$MONITOR_SCRIPT</string>
+$EXTRA_ARG_XML
   </array>
   <key>WorkingDirectory</key>
   <string>$PROJECT_DIR</string>
