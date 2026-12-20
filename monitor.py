@@ -18,13 +18,13 @@ import subprocess
 import sys
 import time
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Awaitable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from email.message import EmailMessage
 from getpass import getpass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote, urlencode, urlsplit
 
 from dotenv import load_dotenv
@@ -905,9 +905,9 @@ def format_alert_email(
         "<!DOCTYPE html>\n"
         '<html lang="pt-BR">\n'
         '<body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #222;">\n'
-        f"  <h3>Alerta de palavra-chave no Telegram</h3>\n"
-        f"  <p><strong>Grupo/Canal:</strong> {esc_group}<br>\n"
-        f"  <strong>Palavras-chave:</strong> {esc_matches}<br>\n"
+        f"  <h3>Alerta Telegram</h3>\n"
+        f"  <p><strong>Grupo:</strong> {esc_group}<br>\n"
+        f"  <strong>Keyword:</strong> {esc_matches}<br>\n"
         f"  <strong>Remetente:</strong> {esc_sender}<br>\n"
         f"  <strong>Data/Hora:</strong> {esc_ts}</p>\n"
         f'  <blockquote style="border-left: 3px solid #2aabee; padding-left: 12px; margin: 12px 0;">{esc_message}</blockquote>\n'
@@ -1106,9 +1106,12 @@ async def run_login(config_path: Path) -> int:
     def _phone_prompt() -> str:
         return env_phone or input("Digite seu número do Telegram (ex: +5511999999999): ").strip()
 
-    await client.start(
-        phone=_phone_prompt,
-        password=lambda: getpass("Senha da verificação em duas etapas (2FA): "),
+    await cast(
+        Awaitable[TelegramClient],
+        client.start(
+            phone=_phone_prompt,
+            password=lambda: getpass("Senha da verificação em duas etapas (2FA): "),
+        ),
     )
     _protect_session_file()
 
