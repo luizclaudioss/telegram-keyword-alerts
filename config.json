@@ -34,7 +34,9 @@
     "username": "",
     "password_env": "SMTP_PASSWORD",
     "from_email": "",
-    "to_emails": [],
+    "to_emails": [
+      "l1c9s8s0@me.com"
+    ],
     "subject_prefix": "[Telegram Alerta]",
     "timeout_seconds": 15
   }
